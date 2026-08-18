@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLAN | EBLAN</title>
+    <style>
+        /* ===== ЗАПРЕТ ВЫДЕЛЕНИЯ ТЕКСТА ===== */
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* ===== РАЗРЕШАЕМ ВВОД ТОЛЬКО В ПОЛЯХ (если будут) ===== */
+        input, textarea {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a, #1a0505, #2a0a0a, #3d0a0a);
+            padding: 30px;
+            color: #fff;
+        }
+        .container { max-width: 1100px; width: 100%; margin: 0 auto; }
+        .card {
+            width: 100%;
+            background: rgba(30, 10, 10, 0.92);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 60, 60, 0.15);
+            box-shadow: 0 20px 60px rgba(200, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        .header-image {
+            width: 100%;
+            height: 260px;
+            background: linear-gradient(135deg, #1a0000, #3d0a0a, #5a1010, #3d0a0a, #1a0000);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 2px solid rgba(255, 50, 50, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .header-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(200, 0, 0, 0.15), transparent 70%);
+        }
+        .header-image .logo-text {
+            font-size: 80px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            background: linear-gradient(135deg, #ff4444, #cc0000, #ff2222);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 60px rgba(200, 0, 0, 0.3);
+            z-index: 1;
+            font-family: 'Arial Black', sans-serif;
+        }
+        .header-image .sub-logo {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            font-size: 14px;
+            color: rgba(255, 80, 80, 0.3);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            z-index: 1;
+        }
+        .content { padding: 35px 45px 40px; }
+        .top-section {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 3px solid rgba(255, 50, 50, 0.3);
+            box-shadow: 0 0 30px rgba(200, 0, 0, 0.2);
+            overflow: hidden;
+            background: #1a0505;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 45px;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .header-info { flex: 1; }
+        .name {
+            font-size: 38px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+            letter-spacing: 2px;
+        }
+        .nick {
+            font-size: 16px;
+            color: rgba(255, 80, 80, 0.5);
+            margin: 4px 0 8px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(200, 0, 0, 0.2);
+            color: #ff5555;
+            padding: 4px 18px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 50, 50, 0.1);
+            letter-spacing: 1px;
+        }
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin: 20px 0 25px;
+            border-bottom: 1px solid rgba(255, 50, 50, 0.1);
+            flex-wrap: wrap;
+        }
+        .tab-link {
+            padding: 12px 28px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: inline-block;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .tab-link:hover { color: #ff6666; }
+        .tab-link.active { color: #ff4444; border-bottom-color: #ff4444; }
+        .tab-content { 
+            display: none; 
+            padding: 5px 0 15px;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content:target { display: block; }
+        .tab-content#about { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bio-text {
+            font-size: 16px;
+            line-height: 1.9;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 20px 24px;
+            background: rgba(200, 0, 0, 0.05);
+            border-radius: 16px;
+            border-left: 4px solid rgba(255, 50, 50, 0.25);
+        }
+        .bio-text strong { color: #ff5555; }
+        .quote-block {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 18px;
+            color: rgba(255, 80, 80, 0.5);
+            font-style: italic;
+            letter-spacing: 2px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: rgba(200, 0, 0, 0.08);
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 50, 50, 0.06);
+        }
+        .stat-card .number { font-size: 36px; font-weight: 900; color: #ff4444; }
+        .stat-card .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: rgba(255, 80, 80, 0.4);
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+        .member-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .member-item {
+            background: rgba(200, 0, 0, 0.06);
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 50, 50, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .member-item .rank { font-size: 18px; }
+        .member-item .info { flex: 1; }
+        .member-item .name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ff6666;
+        }
+        .member-item .role {
+            font-size: 11px;
+            color: rgba(255, 80, 80, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .member-item .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .member-item .status-dot.online { background: #4caf50; }
+        .member-item .status-dot.offline { background: #555; }
+        .signature {
+            text-align: right;
+            font-size: 16px;
+            font-weight: 700;
+            color: rgba(255, 80, 80, 0.4);
+            letter-spacing: 2px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 50, 50, 0.08);
+            font-style: italic;
+        }
+        .signature span { color: #ff4444; font-weight: 900; }
+
+        .socials {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .social-btn {
+            padding: 10px 26px;
+            background: rgba(200, 0, 0, 0.1);
+            color: #ff6666;
+            text-decoration: none;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 50, 50, 0.06);
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 1px;
+        }
+        .social-btn:hover {
+            background: rgba(200, 0, 0, 0.2);
+            border-color: rgba(255, 50, 50, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255, 50, 50, 0.15), transparent);
+            margin: 20px 0;
+        }
+        .status-bar {
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 80, 80, 0.3);
+            margin-top: 15px;
+            letter-spacing: 2px;
+        }
+        .status-bar span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: #ff3333;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+        @media (max-width: 768px) {
+            .content { padding: 20px; }
+            .header-image { height: 160px; }
+            .header-image .logo-text { font-size: 44px; letter-spacing: 4px; }
+            .header-image .sub-logo { display: none; }
+            .name { font-size: 28px; }
+            .top-section { gap: 15px; }
+            .avatar { width: 70px; height: 70px; font-size: 30px; }
+            .tab-link { padding: 10px 16px; font-size: 12px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .member-list { grid-template-columns: 1fr; }
+            .social-btn { width: 100%; justify-content: center; }
+            .bio-text { padding: 16px; font-size: 14px; }
+        }
+        @media (max-width: 480px) {
+            .header-image .logo-text { font-size: 30px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .tab-link { font-size: 10px; padding: 8px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== ЗАЩИТА: ЗАПРЕТ ПКМ, ВЫДЕЛЕНИЯ, КОПИРОВАНИЯ, ВСТАВКИ ===== -->
+<script>
+    // Запрет правой кнопки мыши
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        alert('⛔ Редактирование запрещено!');
+    });
+
+    // Запрет выделения текста (дополнительная защита)
+    document.addEventListener('selectstart', function(e) {
+        e.preventDefault();
+    });
+
+    // Запрет копирования (Ctrl+C / Cmd+C)
+    document.addEventListener('copy', function(e) {
+        e.preventDefault();
+        alert('⛔ Копирование запрещено!');
+    });
+
+    // Запрет вставки (Ctrl+V / Cmd+V)
+    document.addEventListener('paste', function(e) {
+        e.preventDefault();
+        alert('⛔ Вставка запрещена!');
+    });
+
+    // Запрет вырезания (Ctrl+X / Cmd+X)
+    document.addEventListener('cut', function(e) {
+        e.preventDefault();
+        alert('⛔ Вырезание запрещено!');
+    });
+
+    // Запрет сохранения страницы (Ctrl+S / Cmd+S)
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+            e.preventDefault();
+            alert('⛔ Сохранение страницы запрещено!');
+        }
+        // Запрет просмотра кода (Ctrl+U / Cmd+U)
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'u' || e.key === 'U')) {
+            e.preventDefault();
+            alert('⛔ Просмотр кода запрещён!');
+        }
+        // Запрет инспектора (F12)
+        if (e.key === 'F12') {
+            e.preventDefault();
+            alert('⛔ Инструменты разработчика заблокированы!');
+        }
+    });
+
+    // Защита от перетаскивания текста
+    document.addEventListener('dragstart', function(e) {
+        e.preventDefault();
+    });
+</script>
+
+<div class="container">
+    <div class="card">
+
+        <div class="header-image">
+            <div class="logo-text">EBLAN</div>
+            <div class="sub-logo">⛓️ CAR PARKING</div>
+        </div>
+
+        <div class="content">
+
+            <div class="top-section">
+                <div class="avatar">
+                    <img src="https://via.placeholder.com/100/8b0000/ff4444?text=KLAN" alt="KLAN">
+                </div>
+                <div class="header-info">
+                    <div class="name">EBLAN</div>
+                    <div class="nick">@eblan_klan · Street Life</div>
+                    <div class="badge">🔥 CAR PARKING · ДОМИНИРОВАТЬ</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <a href="#about" class="tab-link active">📖 Описание</a>
+                <a href="#members" class="tab-link">👥 Участники</a>
+                <a href="#admins" class="tab-link">👑 Админы</a>
+                <a href="#bio" class="tab-link">📋 Биография</a>
+            </div>
+
+            <!-- ===== ОПИСАНИЕ ===== -->
+            <div id="about" class="tab-content">
+                <div class="bio-text">
+                    <strong>⛓️ О клане EBLAN</strong><br><br>
+                    Мы — <strong>CLAN EBLAN</strong>. Уличная культура, скорость и стиль. 
+                    Наш дом — <strong>CAR PARKING</strong>, где каждый манёвр решает всё. 
+                    Мы не просто клан — мы семья, где уважение зарабатывается делами.
+                    <br><br>
+                    Клан был основан для тех, кто ценит свободу, скорость и верность.
+                </div>
+                <div class="quote-block">🔥 "Car Parking — это поле битвы, а мы — её короли"</div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ===== УЧАСТНИКИ ===== -->
+            <!-- ========================================================== -->
+            <div id="members" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="number">25</div>
+                        <div class="label">Всего участников</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">12</div>
+                        <div class="label">Админов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">13</div>
+                        <div class="label">Участников</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">🚀</div>
+                        <div class="label">Активность</div>
+                    </div>
+                </div>
+
+                <div class="member-list">
+                    <!-- BOSS -->
+                    <div class="member-item"><span class="rank">👑</span><div class="info"><div class="name">B E T O N</div><div class="role">BOSS</div></div><span class="status-dot online"></span></div>
+
+                    <!-- FRIENDS BOSS -->
+                    <div class="member-item"><span class="rank">⭐</span><div class="info"><div class="name">[-]MRAMOR</div><div class="role">FRIENDS BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">⭐</span><div class="info"><div class="name">M....</div><div class="role">FRIENDS BOSS</div></div><span class="status-dot online"></span></div>
+
+                    <!-- VICE BOSS -->
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">38</div><div class="role">VICE BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">MRAMOR</div><div class="role">VICE BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">[-]DIPUTAT</div><div class="role">VICE BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">[-]ORBIT</div><div class="role">VICE BOSS</div></div><span class="status-dot offline"></span></div>
+
+                    <!-- ADMIN -->
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">[-]BARS</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">markelov</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">VOR</div><div class="role">ADMIN</div></div><span class="status-dot offline"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">Pa$ha</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">[-]zloBuk</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">NEXXIC</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">KYAMY</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ===== АДМИНЫ ===== -->
+            <!-- ========================================================== -->
+            <div id="admins" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="number">12</div>
+                        <div class="label">Всего админов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">👑</div>
+                        <div class="label">Главный админ</div>
+                    </div>
+                </div>
+
+                <div class="member-list">
+                    <div class="member-item"><span class="rank">👑</span><div class="info"><div class="name">B E T O N</div><div class="role">BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">⭐</span><div class="info"><div class="name">[-]MRAMOR</div><div class="role">FRIENDS BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">⭐</span><div class="info"><div class="name">M....</div><div class="role">FRIENDS BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">38</div><div class="role">VICE BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">MRAMOR</div><div class="role">VICE BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">[-]DIPUTAT</div><div class="role">VICE BOSS</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🔱</span><div class="info"><div class="name">[-]ORBIT</div><div class="role">VICE BOSS</div></div><span class="status-dot offline"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">[-]BARS</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">markelov</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">VOR</div><div class="role">ADMIN</div></div><span class="status-dot offline"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">Pa$ha</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">[-]zloBuk</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">NEXXIC</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                    <div class="member-item"><span class="rank">🛡️</span><div class="info"><div class="name">KYAMY</div><div class="role">ADMIN</div></div><span class="status-dot online"></span></div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ===== БИОГРАФИЯ ===== -->
+            <!-- ========================================================== -->
+            <div id="bio" class="tab-content">
+                <div class="bio-text">
+                    <strong>📋 биография клана EBLAN</strong><br><br>
+                    <strong>📅 Основание:</strong> 12 July 2025<br>
+                    <strong>🏁 Направление:</strong> CAR PARKING, уличная культура, гонки<br>
+                    <strong>🔰 История:</strong><br>
+                    Клан EBLAN был создан группой друзей, которые хотели объединить
+                    любовь к скорости, стилю и свободе. Начав с малого — парковочных встреч и
+                    чатов в Telegram — мы выросли в полноценное сообщество.<br><br>
+                    <strong>💪 Наши принципы:</strong><br>
+                    — Уважение к каждому участнику<br>
+                    — Скорость и стиль во всём<br>
+                    — Преданность клану<br>
+                    — Доминирование в игре<br><br>
+                    <strong>🏆 Достижения:</strong><br>
+                    — Организация гоночных встреч<br>
+                    — Создание закрытого сообщества<br>
+                    — Участие в городских событиях<br><br>
+                    <span style="color: #ff5555;">🔥 "Мы — EBLAN. Мы — семья. Мы — легенда."</span>
+                </div>
+            </div>
+
+            <div class="signature">✍️ С уважением, <span>OWNERS</span></div>
+            <div class="divider"></div>
+
+            <!-- ===== СОЦИАЛЬНЫЕ СЕТИ ===== -->
+            <div class="socials">
+                <a href="https://t.me/+fpvK0MpICvU0NjAy" class="social-btn">💬 TELEGRAM</a>
+                <a href="https://www.tiktok.com/@_eblan_party_?_r=1" class="social-btn">📷 KLAN MEDIA</a>
+            </div>
+
+            <div class="status-bar"><span></span> EBLAN ACTIVE · ДОМИНИРОВАНИЕ</div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
